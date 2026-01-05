@@ -30,7 +30,7 @@ export function CommentItem({ comment, currentUserId }: CommentItemProps) {
 
         const newLiked = !liked;
         setLiked(newLiked);
-        setLikesCount(prev => newLiked ? prev + 1 : prev - 1);
+        setLikesCount((prev: number) => newLiked ? prev + 1 : prev - 1);
 
         try {
             if (newLiked) {
@@ -47,7 +47,7 @@ export function CommentItem({ comment, currentUserId }: CommentItemProps) {
         } catch (error) {
             console.error('Error liking comment:', error);
             setLiked(!newLiked);
-            setLikesCount(prev => !newLiked ? prev + 1 : prev - 1);
+            setLikesCount((prev: number) => !newLiked ? prev + 1 : prev - 1);
         }
     };
 
