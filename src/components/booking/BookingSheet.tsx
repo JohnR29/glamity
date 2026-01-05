@@ -61,6 +61,10 @@ export function BookingSheet({ isOpen, onClose, professionalId, service }: Booki
 
     const { showToast } = useToast();
 
+    // 🚧 MODO DESARROLLO: Skip Mercado Pago temporalmente
+    // TODO: Activar pagos cuando MP funcione en producción
+    const DEV_MODE_SKIP_PAYMENT = true;
+
     const handleBooking = async () => {
         if (!selectedSlot || !professionalId || !service) return;
 
@@ -82,9 +86,27 @@ export function BookingSheet({ isOpen, onClose, professionalId, service }: Booki
                 total_price: service.priceNumber || 0
             });
 
+            if (DEV_MODE_SKIP_PAYMENT) {
+                // Modo desarrollo: Confirmar automáticamente sin pago
+                await updateBookingStatus(supabase, booking.id, {
+                    status: 'confirmed',
+                    deposit_paid: false,
+                    payment_id: `dev-skip-${booking.id.slice(0, 8)}`
+                });
+
+                showToast('¡Reserva confirmada! 🎉 (Modo desarrollo - sin pago)', 'success');
+                setBookingSuccess(true);
+                
+                // Cerrar después de 2 segundos
+                setTimeout(() => {
+                    onClose();
+                }, 2000);
+                return;
+            }
+
+            // Flujo normal con Mercado Pago (desactivado temporalmente)
             showToast('Generando link de pago...', 'loading');
 
-            // 2. Call Checkout API to get Mercado Pago Link
             const response = await fetch('/api/checkout', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -100,7 +122,6 @@ export function BookingSheet({ isOpen, onClose, professionalId, service }: Booki
 
             showToast('Redirigiendo a Mercado Pago...', 'success');
 
-            // 3. Redirect to Mercado Pago
             setTimeout(() => {
                 window.location.href = initPoint;
             }, 1000);
