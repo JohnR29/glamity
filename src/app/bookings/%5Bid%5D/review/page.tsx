@@ -6,10 +6,12 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Star, Loader2, Check } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/components/ui/ToastContext';
 
 export default function ReviewPage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
     const supabase = createClient();
+    const { showToast } = useToast();
     const router = useRouter();
     const [rating, setRating] = useState(5);
     const [comment, setComment] = useState('');
@@ -43,9 +45,10 @@ export default function ReviewPage({ params }: { params: Promise<{ id: string }>
 
             if (reviewError) throw reviewError;
 
+            showToast('Reseña enviada exitosamente ⭐', 'success');
             router.push('/bookings');
         } catch (error: any) {
-            alert(error.message);
+            showToast(error.message || 'Error al enviar reseña', 'error');
         } finally {
             setSubmitting(false);
         }

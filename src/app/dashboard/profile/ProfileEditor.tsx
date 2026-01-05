@@ -6,6 +6,7 @@ import { ArrowLeft, Save, Loader2, Image as ImageIcon, Check } from 'lucide-reac
 import Link from 'next/link';
 import { updateProfile } from '@/lib/data/profiles';
 import { createClient } from '@/lib/supabase/client';
+import { useToast } from '@/components/ui/ToastContext';
 
 interface ProfileEditorProps {
     initialProfile: any;
@@ -13,6 +14,7 @@ interface ProfileEditorProps {
 
 export function ProfileEditor({ initialProfile }: ProfileEditorProps) {
     const supabase = createClient();
+    const { showToast } = useToast();
     const [profile, setProfile] = useState(initialProfile);
     const [saving, setSaving] = useState(false);
     const [success, setSuccess] = useState(false);
@@ -25,19 +27,38 @@ export function ProfileEditor({ initialProfile }: ProfileEditorProps) {
 
         try {
             const formData = new FormData(e.currentTarget);
+            const username = formData.get('username') as string;
+            
+            // Validar que el username sea único (si cambió)
+            if (username !== profile.username) {
+                const { data: existingProfile } = await supabase
+                    .from('profiles')
+                    .select('id')
+                    .eq('username', username)
+                    .neq('id', profile.id)
+                    .maybeSingle();
+                
+                if (existingProfile) {
+                    showToast('Ese nombre de usuario ya está en uso 😕', 'error');
+                    setSaving(false);
+                    return;
+                }
+            }
+            
             const updates = {
                 full_name: formData.get('full_name'),
-                username: formData.get('username'),
+                username: username,
                 bio: formData.get('bio'),
                 avatar_url: formData.get('avatar_url'),
             };
 
             await updateProfile(supabase, profile.id, updates);
             setSuccess(true);
+            showToast('Perfil actualizado exitosamente 💅', 'success');
             setTimeout(() => setSuccess(false), 3000);
             router.refresh();
         } catch (error: any) {
-            alert(error.message);
+            showToast(error.message || 'Error al actualizar perfil', 'error');
         } finally {
             setSaving(false);
         }
