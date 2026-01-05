@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/components/ui/ToastContext';
 
 interface AgendaCalendarProps {
     initialBookings: any[];
@@ -24,6 +25,7 @@ interface AgendaCalendarProps {
 
 export function AgendaCalendar({ initialBookings }: AgendaCalendarProps) {
     const supabase = createClient();
+    const { showToast } = useToast();
     const [bookings, setBookings] = useState<any[]>(initialBookings);
     const [selectedDate, setSelectedDate] = useState(new Date());
     const router = useRouter();
@@ -43,9 +45,13 @@ export function AgendaCalendar({ initialBookings }: AgendaCalendarProps) {
         try {
             const updated = await updateBookingStatus(supabase, id, status);
             setBookings(bookings.map(b => b.id === id ? { ...b, status: updated.status } : b));
+            showToast(
+                status === 'confirmed' ? 'Cita confirmada exitosamente ✅' : 'Cita cancelada',
+                status === 'confirmed' ? 'success' : 'info'
+            );
             router.refresh();
         } catch (error: any) {
-            alert(error.message);
+            showToast(error.message || 'Error al actualizar estado de la cita', 'error');
         }
     };
 

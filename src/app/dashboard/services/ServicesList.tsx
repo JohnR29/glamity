@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { ArrowLeft, Plus, Loader2, Trash2, Edit3, X, Check, CreditCard, Clock, Tag } from 'lucide-react';
 import Link from 'next/link';
+import { useToast } from '@/components/ui/ToastContext';
 
 interface ServicesListProps {
     initialServices: any[];
@@ -13,6 +14,7 @@ interface ServicesListProps {
 
 export function ServicesList({ initialServices }: ServicesListProps) {
     const supabase = createClient();
+    const { showToast } = useToast();
     const [services, setServices] = useState<any[]>(initialServices);
     const [isEditorOpen, setIsEditorOpen] = useState(false);
     const [editingService, setEditingService] = useState<any>(null);
@@ -44,20 +46,21 @@ export function ServicesList({ initialServices }: ServicesListProps) {
             setEditingService(null);
             router.refresh();
         } catch (error: any) {
-            alert(error.message);
+            showToast(error.message || 'Error al guardar servicio', 'error');
         } finally {
             setProcessing(false);
         }
     }
 
     async function handleDelete(id: string) {
-        if (!confirm('¿Estás seguro de eliminar este servicio?')) return;
+        if (!window.confirm('¿Estás seguro de eliminar este servicio?')) return;
         try {
             await deleteService(supabase, id);
             setServices(services.filter(s => s.id !== id));
+            showToast('Servicio eliminado exitosamente', 'success');
             router.refresh();
         } catch (error: any) {
-            alert(error.message);
+            showToast(error.message || 'Error al eliminar servicio', 'error');
         }
     }
 

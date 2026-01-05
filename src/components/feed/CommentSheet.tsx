@@ -40,9 +40,12 @@ export function CommentSheet({ postId, isOpen, onClose }: CommentSheetProps) {
                 .from('comments')
                 .select(`
                     *,
-                    profile:user_id (full_name, avatar_url, username)
+                    profile:user_id (full_name, avatar_url, username),
+                    comment_likes (count),
+                    user_like:comment_likes!left (user_id)
                 `)
                 .eq('post_id', postId)
+                .eq('user_like.user_id', user?.id || '')
                 .order('created_at', { ascending: true });
 
             if (data) setComments(data);

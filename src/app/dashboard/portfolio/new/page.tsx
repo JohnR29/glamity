@@ -5,9 +5,11 @@ import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Camera, Loader2, Check } from 'lucide-react';
 import Link from 'next/link';
+import { useToast } from '@/components/ui/ToastContext';
 
 export default function NewPostPage() {
     const supabase = createClient();
+    const { showToast } = useToast();
     const router = useRouter();
     const [uploading, setUploading] = useState(false);
     const [description, setDescription] = useState('');
@@ -56,9 +58,10 @@ export default function NewPostPage() {
 
             if (dbError) throw dbError;
 
+            showToast('Publicación creada exitosamente 🎉', 'success');
             router.push('/dashboard');
         } catch (error: any) {
-            alert(error.message);
+            showToast(error.message || 'Error al crear publicación', 'error');
         } finally {
             setUploading(false);
         }

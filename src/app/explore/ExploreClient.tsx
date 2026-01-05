@@ -5,9 +5,11 @@ import { Search, MapPin, Loader2, Sparkles, Wand2, Scissors, TrendingUp, Chevron
 import { createClient } from '@/lib/supabase/client';
 import { cn, getDistance } from '@/lib/utils';
 import Link from 'next/link';
+import { useToast } from '@/components/ui/ToastContext';
 
 export function ExploreClient({ initialProfessionals }: { initialProfessionals: any[] }) {
     const supabase = createClient();
+    const { showToast } = useToast();
     const [search, setSearch] = useState('');
     const [location, setLocation] = useState<{ lat: number, lng: number } | null>(null);
     const [professionals, setProfessionals] = useState(initialProfessionals);
@@ -52,7 +54,7 @@ export function ExploreClient({ initialProfessionals }: { initialProfessionals: 
             },
             () => {
                 setLoadingLocation(false);
-                alert('No se pudo obtener tu ubicación');
+                showToast('No se pudo obtener tu ubicación', 'error');
             }
         );
     };

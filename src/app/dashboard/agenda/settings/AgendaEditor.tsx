@@ -7,6 +7,7 @@ import { createClient } from '@/lib/supabase/client';
 import { ArrowLeft, Save, Loader2, Check, Clock, CalendarDays } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/components/ui/ToastContext';
 
 const DAYS = [
     'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
@@ -19,6 +20,7 @@ interface AgendaEditorProps {
 
 export function AgendaEditor({ userId, initialAvailability }: AgendaEditorProps) {
     const supabase = createClient();
+    const { showToast } = useToast();
     const [availability, setAvailability] = useState<any[]>(initialAvailability);
     const [saving, setSaving] = useState(false);
     const [success, setSuccess] = useState(false);
@@ -43,10 +45,11 @@ export function AgendaEditor({ userId, initialAvailability }: AgendaEditorProps)
         try {
             await updateAvailability(supabase, userId, availability);
             setSuccess(true);
+            showToast('Horarios actualizados exitosamente 📅', 'success');
             setTimeout(() => setSuccess(false), 3000);
             router.refresh();
         } catch (error: any) {
-            alert(error.message);
+            showToast(error.message || 'Error al actualizar horarios', 'error');
         } finally {
             setSaving(false);
         }

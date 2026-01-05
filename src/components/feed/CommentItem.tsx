@@ -14,27 +14,13 @@ interface CommentItemProps {
 export function CommentItem({ comment, currentUserId }: CommentItemProps) {
     const supabase = createClient();
     const { showToast } = useToast();
-    // Assuming backend returns a field 'is_liked_by_user' or we fetch it. 
-    // For now, let's assume we might need to fetch it or it's passed.
-    // To simplify for MVP, we'll start with false or require a join.
-    // A better approach for list efficiency is fetching "liked" status with the list.
-    // For MVP phase 5, let's implement the toggle logic optimistically 
-    // but default to false if we don't have the status yet, or fetch it on mount.
-
-    // Actually, to make it robust, we should probably fetch the like status if not present,
-    // but doing N fetches is bad. Better to handle it in the main query in CommentSheet if possible.
-    // But since we are doing client side mostly:
-    // We will do a simple fetch on mount if interaction is needed, OR just allow toggling if we want to be fast.
-
-    // Let's rely on Props modification in CommentSheet later if we want to pre-load 'liked'.
-    // For this step, I'll set up the local state.
-
-    const [liked, setLiked] = useState(false); // We'd need to hydrate this
-    const [likesCount, setLikesCount] = useState(0); // We'd need to hydrate this
-
-    // TODO: Ideally we pass 'likes_count' and 'user_has_liked' from the parent query.
-    // Since we didn't add those computed columns yet, I will simulate it 
-    // or we can fetch it. Let's start with basic structure.
+    
+    // Hydrate from props - check if comment includes aggregation data
+    const initialLikesCount = comment.comment_likes?.[0]?.count || 0;
+    const initialLiked = comment.user_like?.length > 0;
+    
+    const [liked, setLiked] = useState(initialLiked);
+    const [likesCount, setLikesCount] = useState(initialLikesCount);
 
     const handleLike = async () => {
         if (!currentUserId) {
@@ -44,7 +30,7 @@ export function CommentItem({ comment, currentUserId }: CommentItemProps) {
 
         const newLiked = !liked;
         setLiked(newLiked);
-        setLikesCount(prev => newLiked ? prev + 1 : prev - 1);
+        setLikesCount((prev: number) => newLiked ? prev + 1 : prev - 1);
 
         try {
             if (newLiked) {
@@ -61,7 +47,7 @@ export function CommentItem({ comment, currentUserId }: CommentItemProps) {
         } catch (error) {
             console.error('Error liking comment:', error);
             setLiked(!newLiked);
-            setLikesCount(prev => !newLiked ? prev + 1 : prev - 1);
+            setLikesCount((prev: number) => !newLiked ? prev + 1 : prev - 1);
         }
     };
 
